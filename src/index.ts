@@ -24,6 +24,7 @@ export type {
   CatalogDefaults,
   CatalogFacet,
   CatalogFacetOption,
+  CatalogImage,
   CatalogGroup,
   CatalogItem,
   CatalogNoun,

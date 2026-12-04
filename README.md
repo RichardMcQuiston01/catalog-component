@@ -85,6 +85,28 @@ be indexed without it, and every card is a normal link. Render on the server
 (for example in a static site generator) and call `mountAllCatalogs()` in the
 browser.
 
+#### Pictures on cards
+
+Give an item an optional `image` and its card shows it: across the top in Grid
+and Carousel, as a thumbnail in List.
+
+```ts
+{
+  id: 'oak-sign',
+  title: 'Oak Welcome Sign',
+  // ...
+  image: { src: '/images/oak-sign.webp', alt: 'Oak welcome sign', width: 800, height: 600 },
+}
+```
+
+- `alt` is required. Use `""` only if the picture is purely decorative.
+- `width` and `height` are the picture's real size; they reserve space so the
+  page does not jump while it loads. The picture is lazy loaded.
+- `src` must be an http(s) URL or a plain path. Other schemes (`javascript:`,
+  `data:`) are ignored and the card renders without a picture.
+- Restyle with `--cc-image-ratio` (default `4 / 3`), `--cc-image-bg` and
+  `--cc-list-image-width`.
+
 #### Options for `renderCatalog`
 
 | Option            | Meaning                                                                           |

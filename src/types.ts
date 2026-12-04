@@ -19,6 +19,17 @@ export interface CatalogFacet {
   options: CatalogFacetOption[];
 }
 
+/** A picture shown at the top of a card (and beside it in the List view). */
+export interface CatalogImage {
+  /** An http(s) URL, or a root-relative or relative path. */
+  src: string;
+  /** Describes the picture. Use "" only when it is purely decorative. */
+  alt: string;
+  /** Intrinsic size in pixels. Reserves space so the page does not jump. */
+  width: number;
+  height: number;
+}
+
 export interface CatalogItem {
   id: string;
   title: string;
@@ -34,6 +45,8 @@ export interface CatalogItem {
   searchText: string;
   /** ISO date (YYYY-MM-DD) used by the "Newest first" sort. */
   addedOn: string;
+  /** Optional picture for the card. Items without one render as before. */
+  image?: CatalogImage;
 }
 
 export interface CatalogSortOption {
