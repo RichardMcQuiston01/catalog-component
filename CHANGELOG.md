@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-04
+
+- New optional `image` on `CatalogItem` (`{ src, alt, width, height }`). The
+  picture shows at the top of the card in Grid and Carousel and as a thumbnail
+  in List. It is lazy loaded, has its size set in the HTML, and `src` and `alt`
+  are escaped. A source that is not an http(s) URL or a plain path (for example
+  `javascript:` or `data:`) is ignored. Items without an image render exactly as
+  before.
+- New theming variables: `--cc-image-ratio`, `--cc-image-bg` and
+  `--cc-list-image-width`.
+
 ## 0.2.2 - 2026-11-03
 
 - No code changes. Donations now point at Ko-fi instead of PayPal: the README badge, the `package.json` `funding` link and a new `.github/FUNDING.yml`. The PayPal QR image is removed.

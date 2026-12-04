@@ -128,14 +128,42 @@ function titleAttribute(text: string, display: CatalogButtonDisplay): string {
   return display === 'icon' ? ` title="${escapeHtml(text)}"` : '';
 }
 
+/**
+ * Only http(s) URLs and plain paths may be used as an image source: anything
+ * with another scheme (javascript:, data:, ...) or a protocol-relative `//`
+ * prefix is dropped, so a card with such a source renders without a picture.
+ */
+function isSafeImageSource(src: string): boolean {
+  const value = src.trim();
+  if (value === '' || value.startsWith('//')) {
+    return false;
+  }
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value);
+  return scheme === null || /^https?$/i.test(scheme[1] ?? '');
+}
+
+function renderCardImage(item: CatalogItem): string {
+  const image = item.image;
+  if (!image || !isSafeImageSource(image.src)) {
+    return '';
+  }
+  const width = Math.round(image.width);
+  const height = Math.round(image.height);
+  if (!(width > 0 && height > 0)) {
+    return '';
+  }
+  return `<img class="cc-card-image" src="${escapeHtml(image.src.trim())}" alt="${escapeHtml(image.alt)}" width="${width}" height="${height}" loading="lazy" decoding="async">\n`;
+}
+
 function renderCard(item: CatalogItem): string {
+  const image = renderCardImage(item);
   const facetAttributes = Object.entries(item.facets)
     .map(
       ([key, value]) => ` data-facet-${escapeHtml(key)}="${escapeHtml(value)}"`
     )
     .join('');
-  return `<li class="cc-card" data-catalog-item data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title)}" data-added="${escapeHtml(item.addedOn)}" data-search="${escapeHtml(item.searchText.toLowerCase())}" data-facet-${GROUP_FACET_KEY}="${escapeHtml(item.group)}"${facetAttributes}>
-<p class="cc-badge">${escapeHtml(item.badge)}</p>
+  return `<li class="${image === '' ? 'cc-card' : 'cc-card cc-card--image'}" data-catalog-item data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title)}" data-added="${escapeHtml(item.addedOn)}" data-search="${escapeHtml(item.searchText.toLowerCase())}" data-facet-${GROUP_FACET_KEY}="${escapeHtml(item.group)}"${facetAttributes}>
+${image}<p class="cc-badge">${escapeHtml(item.badge)}</p>
 <h3 class="cc-card-title"><a class="cc-card-link" href="${escapeHtml(item.href)}">${escapeHtml(item.title)}</a></h3>
 <p class="cc-card-summary">${escapeHtml(item.summary)}</p>
 <p class="cc-card-more">View details <span aria-hidden="true">&rarr;</span></p>

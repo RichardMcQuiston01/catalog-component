@@ -211,3 +211,87 @@ describe('renderCatalog', () => {
     expect(checked?.value).toBe('list');
   });
 });
+
+describe('renderCatalog images', () => {
+  const base = {
+    groups,
+    noun: { singular: 'item', plural: 'items' },
+  };
+  const image = { src: '/img/a.webp', alt: 'A hinge', width: 800, height: 600 };
+
+  test('renders a lazy, sized image inside the card, before the badge', () => {
+    const html = renderCatalog({
+      ...base,
+      items: [makeItem({ id: 'a', image })],
+    });
+    expect(html).toContain('class="cc-card cc-card--image"');
+    expect(html).toContain(
+      '<img class="cc-card-image" src="/img/a.webp" alt="A hinge" width="800" height="600" loading="lazy" decoding="async">'
+    );
+    expect(html.indexOf('cc-card-image')).toBeLessThan(
+      html.indexOf('cc-badge')
+    );
+  });
+
+  test('items without an image render exactly as before', () => {
+    const html = renderCatalog({ ...base, items: [makeItem({ id: 'a' })] });
+    expect(html).toContain('class="cc-card"');
+    expect(html).not.toContain('<img');
+  });
+
+  test('keeps an empty alt for a decorative picture', () => {
+    const html = renderCatalog({
+      ...base,
+      items: [makeItem({ id: 'a', image: { ...image, alt: '' } })],
+    });
+    expect(html).toContain('alt=""');
+  });
+
+  test('escapes the source and alt text', () => {
+    const html = renderCatalog({
+      ...base,
+      items: [
+        makeItem({
+          id: 'a',
+          image: { ...image, src: '/a.webp?x="1"&y=2', alt: '<b>"hi"</b>' },
+        }),
+      ],
+    });
+    expect(html).toContain('src="/a.webp?x=&quot;1&quot;&amp;y=2"');
+    expect(html).toContain('alt="&lt;b&gt;&quot;hi&quot;&lt;/b&gt;"');
+    expect(html).not.toContain('<b>');
+  });
+
+  test.each([
+    'javascript:alert(1)',
+    'JaVaScRiPt:alert(1)',
+    'data:image/svg+xml;base64,AAAA',
+    '//evil.example/x.png',
+    '',
+  ])('drops an unsafe source: %p', (src) => {
+    const html = renderCatalog({
+      ...base,
+      items: [makeItem({ id: 'a', image: { ...image, src } })],
+    });
+    expect(html).not.toContain('<img');
+    expect(html).toContain('class="cc-card"');
+  });
+
+  test('accepts https URLs and relative paths', () => {
+    for (const src of ['https://cdn.example/a.webp', 'images/a.webp']) {
+      const html = renderCatalog({
+        ...base,
+        items: [makeItem({ id: 'a', image: { ...image, src } })],
+      });
+      expect(html).toContain(`src="${src}"`);
+    }
+  });
+
+  test('drops an image whose size is not positive', () => {
+    const html = renderCatalog({
+      ...base,
+      items: [makeItem({ id: 'a', image: { ...image, width: 0 } })],
+    });
+    expect(html).not.toContain('<img');
+  });
+});
